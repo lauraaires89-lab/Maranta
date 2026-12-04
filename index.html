@@ -604,8 +604,7 @@ function byId(id){for(var i=0;i<P.length;i++)if(P[i].id===id)return P[i]}
 var pv={i:0,sel:{}};
 /* Opciones de pedido: editar aquí cuando estén definidas (aroma, tamaño, etc.). Se eligen con botones y viajan en el mensaje de WhatsApp. */
 var OPTS=[
-  {k:'Cantidad',v:['1','2','3','4','5','6']},
-  {k:'Empaque',v:['Normal','Para regalo']}
+  {k:'Cantidad',v:['1','2','3','4','5','6']}
 ];
 function resetSel(){pv.sel={};OPTS.forEach(function(o){pv.sel[o.k]=o.v[0]})}
 resetSel();
@@ -892,7 +891,7 @@ function cartText(){var g=function(i){return ($('#'+i)&&$('#'+i).value||'').trim
   var l=['Hola Maranta,'+(n?' Soy '+n+'.':''),'Quiero pedir:',''];
   CART.forEach(function(x){var p=byId(x.id),u=pNum(p.price);
     l.push('• '+x.q+' × '+p.name+(u?' — '+money(u*x.q):' — precio a consultar'));
-    l.push('   Empaque: '+x.emp);if(x.note)l.push('   Nota: '+x.note)});
+    if(x.note)l.push('   Nota: '+x.note)});
   var tt=cartTotal();l.push('');
   if(tt.s)l.push('Total: '+money(tt.s)+' COP'+(tt.pend?' (+ '+tt.pend+(tt.pend===1?' pieza':' piezas')+' por cotizar)':''));
   else l.push('Total: a consultar');
@@ -903,7 +902,7 @@ function vCart(){
   var tt=cartTotal();
   var rows=CART.map(function(x,i){var p=byId(x.id),u=pNum(p.price);
     return '<li class="citem"><a href="#p-'+p.id+'" class="cimg"><img src="img/'+p.imgs[0]+'.jpg" alt="'+esc(p.name)+'"></a>'+
-      '<div class="cinfo"><a href="#p-'+p.id+'" class="cname">'+esc(p.name)+'</a><span class="cmeta">'+esc(p.type)+' · Empaque: '+esc(x.emp)+'</span>'+(x.note?'<span class="cmeta">Nota: '+esc(x.note)+'</span>':'')+
+      '<div class="cinfo"><a href="#p-'+p.id+'" class="cname">'+esc(p.name)+'</a><span class="cmeta">'+esc(p.type)+'</span>'+(x.note?'<span class="cmeta">Nota: '+esc(x.note)+'</span>':'')+
       '<div class="cqty"><button type="button" data-cq="'+i+'" data-d="-1" aria-label="Quitar una">−</button><b>'+x.q+'</b><button type="button" data-cq="'+i+'" data-d="1" aria-label="Agregar una">+</button>'+
       '<button type="button" class="crm" data-crm="'+i+'">Quitar</button></div></div>'+
       '<div class="cprice">'+(u?money(u*x.q):'<span class="cmeta">A consultar</span>')+(u&&x.q>1?'<small>'+x.q+' × '+money(u)+'</small>':'')+'</div></li>'}).join('');
