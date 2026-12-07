@@ -591,17 +591,17 @@ var P=[
   short:'Nuevo modelo, para colgar en el árbol.',story:'Una esfera transparente con un osito de cera y regalitos de cera aromática adentro. Se cuelga en el árbol como una bolita más. Nuevo modelo, hecho bajo pedido.'},
  {id:'esfera-perrito',price:'$18.000',col:'navidad',name:'Esfera con perrito',type:'Bombones aromáticos',imgs:['esfera-perrito-arbol','esfera-perrito-pebetero'],
   short:'Un perrito que saluda desde el árbol.',story:'La misma esfera para colgar, con un perrito de cera con bufanda roja y sus regalitos de cera aromática. Nuevo modelo, hecho bajo pedido.'},
- {id:'vasos',price:'$35.000',col:'navidad',name:'Vela en vaso con arbolito',type:'Vela decorativa',imgs:['vasos-estudio','vasos-casa'],
+ {id:'vasos',vars:{k:'Personaje',v:['Osito blanco','Osito café','Perrito']},price:'$35.000',col:'navidad',name:'Vela en vaso con arbolito',type:'Vela decorativa',imgs:['vasos-estudio','vasos-casa'],
   short:'Tres personajes, un mismo abrazo.',story:'Vaso de vidrio con nieve, lazo rojo y un arbolito con su personaje: osito blanco, osito café o perrito. Elige tu favorito o llévate los tres.'},
- {id:'rodajas',price:'$25.000',col:'navidad',name:'Arbolito con personaje en rodaja',type:'Vela decorativa',imgs:['rodajas-estudio','rodajas-repisa'],
+ {id:'rodajas',vars:{k:'Personaje',v:['Osito blanco','Osito café','Perrito']},price:'$25.000',col:'navidad',name:'Arbolito con personaje en rodaja',type:'Vela decorativa',imgs:['rodajas-estudio','rodajas-repisa'],
   short:'Sobre madera natural.',story:'Un arbolito verde con detalles dorados y su personaje al frente, sobre una rodaja de madera natural. Disponible con osito blanco, osito café o perrito.'},
- {id:'alce-arbol',price:'$24.000',col:'navidad',name:'Kit alce y arbolito',type:'Kit de velas',imgs:['alce-caja-nieve','alce-duo-nieve','alce-caja-sofa','alce-duo-sala'],
+ {id:'alce-arbol',vars:{k:'Presentación',v:['En caja de regalo','Sobre rodajas de madera'],img:{'En caja de regalo':0,'Sobre rodajas de madera':1}},price:'$24.000',col:'navidad',name:'Kit alce y arbolito',type:'Kit de velas',imgs:['alce-caja-nieve','alce-duo-nieve','alce-caja-sofa','alce-duo-sala'],
   short:'Una pareja para regalar.',story:'Un alce marfil con hojilla dorada y un arbolito verde con estrella. Se entregan en caja de regalo o sobre sus rodajas de madera.'},
  {id:'alce',price:'$15.000',col:'navidad',name:'Alce en rodaja',type:'Vela decorativa',imgs:['alce-solo','alce-duo-nieve'],
   short:'Marfil y hojilla dorada.',story:'Un alce marfil con hojilla dorada y lazo rojo con campanita, sobre rodaja de madera natural.'},
  {id:'arbolito',price:'$13.000',col:'navidad',name:'Arbolito en rodaja',type:'Vela decorativa',imgs:['arbol-solo','alce-duo-nieve'],
   short:'El árbol más pequeño de la casa.',story:'Un arbolito verde con puntos y estrella dorados, sobre rodaja de madera natural.'},
- {id:'nacimiento',price:'$35.000',col:'navidad',name:'Sagrada Familia',type:'Vela decorativa',imgs:['nac-rosa','nac-blanca','nac-pesebre'],
+ {id:'nacimiento',vars:{k:'Color',v:['Rosa','Marfil'],img:{'Rosa':0,'Marfil':1}},price:'$35.000',col:'navidad',name:'Sagrada Familia',type:'Vela decorativa',imgs:['nac-rosa','nac-blanca','nac-pesebre'],
   short:'El pesebre, en versión vela.',story:'La Sagrada Familia con detalles dorados, sobre rodaja de madera. Disponible en rosa o marfil. Para la mesa de la novena y las noches de diciembre.'},
  {id:'nacimiento-vasito',price:'$25.000',col:'navidad',name:'Sagrada Familia en vasito',type:'Vela decorativa',imgs:['vasito-vino','vasito-ventana','vasito-manos'],
   short:'Pequeña y llena de luz.',story:'Una Sagrada Familia en miniatura dentro de un vasito blanco con lazo rojo brillante. Cabe en la palma de la mano: ideal como detalle de novena.'},
@@ -624,9 +624,9 @@ var pv={i:0,sel:{}};
 var OPTS=[
   {k:'Cantidad',v:['1','2','3','4','5','6']}
 ];
-function resetSel(){pv.sel={};OPTS.forEach(function(o){pv.sel[o.k]=o.v[0]})}
+function resetSel(p){pv.sel={};OPTS.forEach(function(o){pv.sel[o.k]=o.v[0]});if(p&&p.vars)pv.sel[p.vars.k]=p.vars.v[0]}
 resetSel();
-function optsHtml(){return OPTS.map(function(o){return '<div class="opt"><b>'+o.k+'</b><div class="chips" role="group" aria-label="'+o.k+'">'+o.v.map(function(v){return '<button type="button" data-opt="'+o.k+'" data-val="'+esc(v)+'" aria-pressed="'+(pv.sel[o.k]===v)+'">'+esc(v)+'</button>'}).join('')+'</div></div>'}).join('')}
+function optsHtml(p){return (p&&p.vars?[p.vars]:[]).concat(OPTS).map(function(o){return '<div class="opt"><b>'+o.k+'</b><div class="chips" role="group" aria-label="'+o.k+'">'+o.v.map(function(v){return '<button type="button" data-opt="'+o.k+'" data-val="'+esc(v)+'" aria-pressed="'+(pv.sel[o.k]===v)+'">'+esc(v)+'</button>'}).join('')+'</div></div>'}).join('')}
 
 /* ===== Vistas ===== */
 function chip(p){return '<span class="chip">'+esc(p.type)+'</span>'}
@@ -705,7 +705,7 @@ function vProd(id){
     '<dl class="ficha"><div><dt>Precio</dt><dd id="oPrice">'+priceDd(p)+'</dd></div></dl>'+
     PEDIDO+
     inc+
-    '<div class="ofrm"><span class="lab">Arma tu pedido</span>'+optsHtml()+
+    '<div class="ofrm"><span class="lab">Arma tu pedido</span>'+optsHtml(p)+
     '<div class="field"><textarea id="oT" placeholder="¿Algo especial para esta pieza? Dedicatoria, color…" aria-label="Nota para esta pieza"></textarea></div>'+
     '<p class="otot" id="oTot">'+totHtml(p)+'</p>'+
     '<a class="btn" id="orderBtn" href="#" data-order="'+p.id+'">'+BAG+'Agregar a mi pedido</a>'+
@@ -852,7 +852,7 @@ function route(){
   if(h==='inicio'||h==='como'||h==='vendidos')html=vHome();
   else if(isCat(h))html=vCatalog(h==='catalogo'?'todo':h.slice(4));
   else if(COLS[h])html=vCol(h);
-  else if(h.indexOf('p-')===0){var p=byId(h.slice(2));if(p){if(last!==h){pv.i=0;resetSel()}html=vProd(p.id);nav=p.col==='navidad'?'navidad':'catalogo'}else html=vHome()}
+  else if(h.indexOf('p-')===0){var p=byId(h.slice(2));if(p){if(last!==h){pv.i=0;resetSel(p)}html=vProd(p.id);nav=p.col==='navidad'?'navidad':'catalogo'}else html=vHome()}
   else if(h==='personalizados')html=vCustom();
   else if(h==='pedido')html=vCart();
   else if(h==='cuidado')html=vCare();
@@ -905,15 +905,16 @@ CART=CART.filter(function(x){return x&&byId(x.id)});
 function saveCart(){try{localStorage.setItem('maranta_pedido',JSON.stringify(CART))}catch(e){}cartBadge()}
 function cartCount(){return CART.reduce(function(a,x){return a+x.q},0)}
 function cartBadge(){var n=cartCount(),b=$('#cartBtn');if(!b)return;$('#cartN').textContent=n;$('#cartN').hidden=!n;b.setAttribute('aria-label','Mi pedido, '+n+(n===1?' pieza':' piezas'))}
-function addToCart(p){var q=parseInt(pv.sel.Cantidad,10)||1,emp=pv.sel.Empaque,note=(($('#oT')&&$('#oT').value)||'').trim();
-  var f=null;for(var i=0;i<CART.length;i++){var x=CART[i];if(x.id===p.id&&x.emp===emp&&!note&&!x.note){f=x;break}}
-  if(f)f.q+=q;else CART.push({id:p.id,q:q,emp:emp,note:note});saveCart();
+function addToCart(p){var q=parseInt(pv.sel.Cantidad,10)||1,emp=pv.sel.Empaque,vr=p.vars?p.vars.k+': '+pv.sel[p.vars.k]:'',note=(($('#oT')&&$('#oT').value)||'').trim();
+  var f=null;for(var i=0;i<CART.length;i++){var x=CART[i];if(x.id===p.id&&x.emp===emp&&(x.vr||'')===vr&&!note&&!x.note){f=x;break}}
+  if(f)f.q+=q;else CART.push({id:p.id,q:q,emp:emp,vr:vr,im:(p.vars&&p.vars.img?pv.i:0),note:note});saveCart();
   var b=$('#cartBtn');if(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}}
 function cartTotal(){var s=0,b=0,pend=0;CART.forEach(function(x){var p=byId(x.id),u=unitP(p);if(u){s+=u*x.q;b+=baseU(p)*x.q}else pend++});return {s:s,b:b,pend:pend}}
 function cartText(){var g=function(i){return ($('#'+i)&&$('#'+i).value||'').trim()},n=g('cN'),c=g('cP'),note=g('cT');
   var l=['Hola Maranta,'+(n?' Soy '+n+'.':''),'Quiero pedir:',''];
   CART.forEach(function(x){var p=byId(x.id),u=unitP(p);
     l.push('• '+x.q+' × '+p.name+(u?' — '+money(u*x.q):' — precio a consultar'));
+    if(x.vr)l.push('   '+x.vr);
     if(x.note)l.push('   Nota: '+x.note)});
   var tt=cartTotal();l.push('');
   if(tt.s&&tt.b>tt.s)l.push('Descuento de lanzamiento −'+PROMO.pct+'%: ahorro '+money(tt.b-tt.s)+' (antes '+money(tt.b)+')');
@@ -925,8 +926,8 @@ function vCart(){
   if(!CART.length)return '<div class="wrap cartw"><h1>Tu pedido</h1><div class="cempty"><p>Todavía no has agregado piezas.</p><a class="btn" href="#catalogo">Ver el catálogo</a></div></div>';
   var tt=cartTotal();
   var rows=CART.map(function(x,i){var p=byId(x.id),u=unitP(p),b=baseU(p);
-    return '<li class="citem"><a href="#p-'+p.id+'" class="cimg"><img src="img/'+p.imgs[0]+'.jpg" alt="'+esc(p.name)+'"></a>'+
-      '<div class="cinfo"><a href="#p-'+p.id+'" class="cname">'+esc(p.name)+'</a><span class="cmeta">'+esc(p.type)+'</span>'+(x.note?'<span class="cmeta">Nota: '+esc(x.note)+'</span>':'')+
+    return '<li class="citem"><a href="#p-'+p.id+'" class="cimg"><img src="img/'+(p.imgs[x.im||0]||p.imgs[0])+'.jpg" alt="'+esc(p.name)+'"></a>'+
+      '<div class="cinfo"><a href="#p-'+p.id+'" class="cname">'+esc(p.name)+'</a><span class="cmeta">'+esc(p.type)+'</span>'+(x.vr?'<span class="cmeta"><b>'+esc(x.vr)+'</b></span>':'')+(x.note?'<span class="cmeta">Nota: '+esc(x.note)+'</span>':'')+
       '<div class="cqty"><button type="button" data-cq="'+i+'" data-d="-1" aria-label="Quitar una">−</button><b>'+x.q+'</b><button type="button" data-cq="'+i+'" data-d="1" aria-label="Agregar una">+</button>'+
       '<button type="button" class="crm" data-crm="'+i+'">Quitar</button></div></div>'+
       '<div class="cprice">'+(u&&u<b?'<s class="was">'+money(b*x.q)+'</s>':'')+(u?money(u*x.q):'<span class="cmeta">A consultar</span>')+(u&&x.q>1?'<small>'+x.q+' × '+money(u)+'</small>':'')+'</div></li>'}).join('');
@@ -945,6 +946,7 @@ function vCart(){
 function orderText(p){
   var g=function(i){return ($('#'+i)&&$('#'+i).value||'').trim()},n=g('oN'),c=g('oP'),note=g('oT');
   var l=['Hola Maranta,'+(n?' Soy '+n+'.':''),'Quiero pedir:','','• '+pv.sel.Cantidad+' × '+p.name];
+  if(p.vars)l.push('   '+p.vars.k+': '+pv.sel[p.vars.k]);
   OPTS.forEach(function(o){if(o.k!=='Cantidad')l.push('   '+o.k+': '+pv.sel[o.k])});
   var pi=priceInfo(p);l.push('   Precio: '+pi.unit);if(unitP(p))l.push('   Total: '+pi.total);
   if(c)l.push('   Mi teléfono: '+c);
@@ -974,7 +976,7 @@ document.addEventListener('click',function(e){
       setTimeout(function(){CART=[];saveCart();view.innerHTML='<div class="wrap cartw"><h1>¡Gracias!</h1><div class="cempty"><p>Te abrimos WhatsApp con tu pedido listo. Solo toca <b>Enviar</b> y te respondemos para confirmarlo.</p><a class="btn ghost" href="#catalogo">Volver al catálogo</a></div></div>'},400)}
     else{e.preventDefault();copyText(tx2,'Copiamos tu pedido.')}return}
   if((t=e.target.closest('[data-img]'))){pv.i=parseInt(t.getAttribute('data-img'),10);var q=byId(last.slice(2));if(q){$('#pArt').innerHTML=ph(q.imgs[pv.i],q.name);var bs=document.querySelectorAll('.thumbs button');for(var j=0;j<bs.length;j++)bs[j].setAttribute('aria-pressed',j===pv.i)}return}
-  if((t=e.target.closest('[data-opt]'))){var k=t.getAttribute('data-opt');pv.sel[k]=t.getAttribute('data-val');var sib=t.parentNode.querySelectorAll('button');for(var m=0;m<sib.length;m++)sib[m].setAttribute('aria-pressed',sib[m]===t);var qp=byId(last.slice(2));if(qp&&$('#oTot'))$('#oTot').innerHTML=totHtml(qp);if(qp&&$('#oPrice'))$('#oPrice').innerHTML=priceDd(qp);return}
+  if((t=e.target.closest('[data-opt]'))){var k=t.getAttribute('data-opt');pv.sel[k]=t.getAttribute('data-val');var sib=t.parentNode.querySelectorAll('button');for(var m=0;m<sib.length;m++)sib[m].setAttribute('aria-pressed',sib[m]===t);var qp=byId(last.slice(2));if(qp&&qp.vars&&k===qp.vars.k&&qp.vars.img&&qp.vars.img[pv.sel[k]]!=null){pv.i=qp.vars.img[pv.sel[k]];$('#pArt').innerHTML=ph(qp.imgs[pv.i],qp.name);var tb=document.querySelectorAll('.thumbs button');for(var z=0;z<tb.length;z++)tb[z].setAttribute('aria-pressed',z===pv.i)}if(qp&&$('#oTot'))$('#oTot').innerHTML=totHtml(qp);if(qp&&$('#oPrice'))$('#oPrice').innerHTML=priceDd(qp);return}
 });
 document.addEventListener('submit',function(e){
   if(e.target.id==='customForm'){e.preventDefault();
