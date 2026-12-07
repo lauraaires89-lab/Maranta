@@ -910,11 +910,13 @@ function addToCart(p){var q=parseInt(pv.sel.Cantidad,10)||1,emp=pv.sel.Empaque,v
   if(f)f.q+=q;else CART.push({id:p.id,q:q,emp:emp,vr:vr,im:(p.vars&&p.vars.img?pv.i:0),note:note});saveCart();
   var b=$('#cartBtn');if(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}}
 function cartTotal(){var s=0,b=0,pend=0;CART.forEach(function(x){var p=byId(x.id),u=unitP(p);if(u){s+=u*x.q;b+=baseU(p)*x.q}else pend++});return {s:s,b:b,pend:pend}}
+function shareUrl(id,vr){var p=byId(id),sl=id;if(p&&p.vars&&p.vars.img&&vr){var val=vr.split(': ').slice(1).join(': ');if(p.vars.img[val]!=null)sl=id+'-'+val.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}return 'https://bymaranta.com/p/'+sl+'/'}
 function cartText(){var g=function(i){return ($('#'+i)&&$('#'+i).value||'').trim()},n=g('cN'),c=g('cP'),note=g('cT');
   var l=['Hola Maranta,'+(n?' Soy '+n+'.':''),'Quiero pedir:',''];
   CART.forEach(function(x){var p=byId(x.id),u=unitP(p);
     l.push('• '+x.q+' × '+p.name+(u?' — '+money(u*x.q):' — precio a consultar'));
     if(x.vr)l.push('   '+x.vr);
+    l.push('   '+shareUrl(x.id,x.vr));
     if(x.note)l.push('   Nota: '+x.note)});
   var tt=cartTotal();l.push('');
   if(tt.s&&tt.b>tt.s)l.push('Descuento de lanzamiento −'+PROMO.pct+'%: ahorro '+money(tt.b-tt.s)+' (antes '+money(tt.b)+')');
@@ -947,6 +949,7 @@ function orderText(p){
   var g=function(i){return ($('#'+i)&&$('#'+i).value||'').trim()},n=g('oN'),c=g('oP'),note=g('oT');
   var l=['Hola Maranta,'+(n?' Soy '+n+'.':''),'Quiero pedir:','','• '+pv.sel.Cantidad+' × '+p.name];
   if(p.vars)l.push('   '+p.vars.k+': '+pv.sel[p.vars.k]);
+  l.push('   '+shareUrl(p.id,p.vars?p.vars.k+': '+pv.sel[p.vars.k]:''));
   OPTS.forEach(function(o){if(o.k!=='Cantidad')l.push('   '+o.k+': '+pv.sel[o.k])});
   var pi=priceInfo(p);l.push('   Precio: '+pi.unit);if(unitP(p))l.push('   Total: '+pi.total);
   if(c)l.push('   Mi teléfono: '+c);
